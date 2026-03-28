@@ -1,14 +1,16 @@
-from stats import calculate_stats
-from sells import sell
+
+import csv
+
 its_ok = True
 products = []
 inventory =[]
-sales_history = []
+
 
 
 def add_product():
+    ok = True
     name = input("enter name of product: ").lower()
-    while its_ok:
+    while ok:
         try:
             quantity = int(input("enter the quantity of product : "))
             if quantity <=0:
@@ -17,7 +19,7 @@ def add_product():
                 break
         except ValueError:
             print("not enter a character")
-    while its_ok:
+    while ok:
         try:
             price = float(input("enter the price of product: "))
             if price <=0:
@@ -50,24 +52,30 @@ def show_inventory():
         print("Quantity:", product["quantity"])
         print("----------------")
 
-def total_sales():
-    total = 0
 
-    for sale in sales_history:
-        total += sale["total"]
 
-    print("total money from sales:", total)
+def load_csv():
+    try:
+        with open("inventory.csv", mode="r", newline="") as archivo:
+            reader = csv.DictReader(archivo)
+            for fila in reader:
+                inventory.append({
+                    "name": fila["name"],
+                    "price": float(fila["price"]),
+                    "quantity": int(fila["quantity"])
+                })
+    except FileNotFoundError:
+        print("archive no found, creating a new archive.")
 
-#explain sells
-def record():
-    if len(sales_history) == 0:
-        print("no sales yet")
-    else:
-        for sale in sales_history:
-            print("product:", sale["name"])
-            print("quantity:", sale["quantity"])
-            print("total:", sale["total"])
-            print("------")
+def save_csv():
+    with open("inventory.csv", mode="w", newline="") as archivo:
+        campos = ["name", " ","price"," " ,"quantity"]
+        writer = csv.DictWriter(archivo, fieldnames=campos)
+
+        writer.writeheader()
+        for product in inventory:
+            writer.writerow(product)
+
 
 
 
@@ -92,6 +100,52 @@ def update_product():
 
     print("product not found")
 
+def serch_product():
+    name = input("Enter product name: ").lower()
+
+    for product in inventory:
+        if product["name"] == name:
+            print("Product found:")
+            print("Name:", product["name"])
+            print("Quantity:", product["quantity"])
+            return
+
+    print("Product not found")
+
+def calculate_stats():
+    if len(inventory) ==0:
+        print("inventory empty")
+        return
+    total_quantity = 0
+    total_price = 0
+    for product in inventory:
+        total_quantity += int(product["quantity"])
+        total_price += float(product["price"])
+        total_of_products = total_price * total_quantity
+
+    print("total products: ",len(inventory))
+    print("total quantity: ", total_quantity)
+    print("total price: ",total_price)
+    print("total: ", total_of_products)
+
+    most_expensive = inventory[0]
+
+    for product in inventory:
+        if product["price"] > most_expensive["price"]:
+            most_expensive = product
+
+    print("most expensive product:", most_expensive["name"])
+    print("price:", most_expensive["price"])
+
+    most_quantity = inventory[0]
+
+    for product in inventory:
+      if product["quantity"] > most_quantity["quantity"]:
+        most_quantity = product
+
+    print("product with most quantity:", most_quantity["name"])
+    print("quantity:", most_quantity["quantity"]) 
+
 
 
     
@@ -103,12 +157,13 @@ while its_ok:
     print("")
     print("-----------------------------------------")
     print("1. add product")
-    print("2. sell")
-    print("3. stats")
-    print("4. update product")
-    print("5. record")
-    print("6. show inventory")
-    print("7. exit")
+    print("2. stats")
+    print("3. update product")
+    print("4. search product")
+    print("5. show inventory")
+    print("6. save csv")
+    print("7. load csv")
+    print("8. exit")
     option = input("enter a option: ")
     print("")
 
@@ -116,16 +171,18 @@ while its_ok:
     if option == "1":
         add_product()
     elif option == "2":
-        sell()
-    elif option == "3":
         calculate_stats()
-    elif option == "4":
+    elif option == "3":
         update_product()
+    elif option == "4":
+        serch_product()
     elif option =="5":
-        record()
-    elif option == "6":
         show_inventory()
+    elif option == "6":
+        save_csv()
     elif option == "7":
+        load_csv()
+    elif option == "8":
         print("welcome soon")
         break
     else:
